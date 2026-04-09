@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Carbon Footprint Tracker</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body {
+font-family: Arial, sans-serif;
+background: #f4f6f9;
+text-align: center;
+padding: 40px;
+}
+
+.container {
+background: white;
+padding: 30px;
+border-radius: 10px;
+box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+width: 500px;
+margin: auto;
+}
+
+h1 {
+color: #2ecc71;
+}
+
+input {
+width: 90%;
+padding: 10px;
+margin: 10px;
+border-radius: 5px;
+border: 1px solid #ccc;
+}
+
+button {
+padding: 10px 20px;
+background: #2ecc71;
+color: white;
+border: none;
+border-radius: 5px;
+cursor: pointer;
+margin:5px;
+}
+
+button:hover {
+background: #27ae60;
+}
+
+.logout{
+background:#e74c3c;
+}
+
+.logout:hover{
+background:#c0392b;
+}
+
+#result {
+margin-top: 20px;
+font-size: 20px;
+color: #333;
+}
+
+#suggestion {
+margin-top: 15px;
+font-size: 18px;
+color: #555;
+}
+
+.features {
+margin-top: 20px;
+text-align: left;
+}
+
+canvas {
+margin-top: 20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🌍 AI Powered Carbon Footprint Tracker</h1>
+
+<p>Track your daily carbon footprint and get AI-powered suggestions.</p>
+
+<input type="number" id="electricity" placeholder="Electricity (kWh)" />
+
+<input type="number" id="transport" placeholder="Transport (km)" />
+
+<input type="number" id="food" placeholder="Food (meals)" />
+
+<input type="number" id="internet" placeholder="Internet (hours)" />
+
+<button onclick="calculateCarbon()">Calculate</button>
+
+<button class="logout" onclick="logout()">Logout</button>
+
+<h3 id="result"></h3>
+
+<h3 id="suggestion"></h3>
+
+<canvas id="carbonChart"></canvas>
+
+<div class="features">
+<h3>✨ Features</h3>
+
+<p>✔ AI Powered Suggestions</p>
+<p>✔ Carbon Footprint Calculator</p>
+<p>✔ Graph Visualization</p>
+<p>✔ Real-time Calculation</p>
+
+</div>
+
+</div>
+
+<script>
+
+let chart;
+
+function logout(){
+window.location.href = "login.html";
+}
+
+async function calculateCarbon() {
+
+let electricity = document.getElementById("electricity").value;
+let transport = document.getElementById("transport").value;
+let food = document.getElementById("food").value;
+let internet = document.getElementById("internet").value;
+
+const response = await fetch("http://localhost:5000/calculate", {
+
+method: "POST",
+headers: {
+"Content-Type": "application/json"
+},
+
+body: JSON.stringify({
+electricity,
+transport,
+food,
+internet
+})
+
+});
+
+const data = await response.json();
+
+let carbon = data.carbonFootprint;
+
+document.getElementById("result").innerHTML =
+"Your Carbon Footprint: " + carbon + " kg CO₂";
+
+
+// AI Suggestions
+
+let suggestion = "";
+
+if (carbon < 5) {
+suggestion = "🌱 Excellent! Your carbon footprint is low!";
+}
+else if (carbon < 10) {
+suggestion = "⚡ Try reducing electricity usage.";
+}
+else {
+suggestion = "🚨 High carbon footprint! Reduce emissions.";
+}
+
+document.getElementById("suggestion").innerHTML = suggestion;
+
+
+// Chart
+
+const ctx = document.getElementById('carbonChart');
+
+if(chart){
+chart.destroy();
+}
+
+chart = new Chart(ctx, {
+type: 'bar',
+data: {
+labels: ['Electricity', 'Transport', 'Food', 'Internet'],
+datasets: [{
+label: 'Carbon Usage',
+data: [electricity, transport, food, internet],
+borderWidth: 1
+}]
+},
+options: {
+scales: {
+y: {
+beginAtZero: true
+}
+}
+}
+});
+
+}
+
+</script>
+
+</body>
+</html>
